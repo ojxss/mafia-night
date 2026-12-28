@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Architecture
+- Use TanStack Start with the generated Lovable Cloud client; gameplay mutations run in locked PostgreSQL RPC transactions so every client shares one authoritative state.
+- Keep private assignments/actions separate from public membership and phase state; host permissions never bypass role privacy.
+- Core UI lives in src/components/mafia; shared typed game definitions live in src/lib/mafia.ts to keep route files small.
