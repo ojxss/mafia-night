@@ -1,101 +1,107 @@
-# خطة تطوير Mafia Night على أربع مراحل
+# Mafia Night — Revised Stage 1 Plan
 
-## نطاق العمل وطريقة التنفيذ
+## Approval and scope
 
-تطوير المشروع الحالي، وليس إنشاء مشروع بديل. لا يبدأ التنفيذ قبل الموافقة على الخطة. الموافقة تبدأ المرحلة الأولى فقط؛ بعد إنجازها تُعرض نتائج اختبارها وما تبقى قبل الانتقال إلى المرحلة الثانية. يتكرر ذلك مع كل مرحلة، ولا تُنفذ المراحل كلها دفعة واحدة.
+Status: awaiting explicit approval. This revision is planning only; no application code, gameplay data, database structure, or connected service will change before approval.
 
-الملف الجديد هو مرجع المراحل الأربع؛ أسماء المراحل هنا تخص هذا الملف، وليست تسمية «المرحلة الأولى» في التسليم السابق.
+Extend the existing project; do not rebuild or replace it. Preserve all previously proposed Stage 1 requirements and working functionality. After Stage 1, stop and deliver a detailed testing report. Stage 2 requires separate approval.
 
-## نتائج فحص المشروع
+Basic persistent player statistics and automatic, exactly-once match recording move from Stage 4 into Stage 1. Advanced statistics and leaderboards remain deferred. This is not approval to implement any stage.
 
-تمت قراءة المواصفات الجديدة، واجهة الدخول والغرف وبطاقات اللاعبين، أوامر اللعب، الاختبارات الموجودة، والسجلات المتاحة. وتمت مراجعة تعريفات أوامر اللعب وسياسات الوصول والتحديثات الحية الموجودة فعلياً في Lovable Cloud.
+## Confirmed foundation and gaps
 
-### الموجود ويُحافظ عليه
+The existing TanStack Start/Lovable Cloud project already contains bilingual account/room flows, role decks, complete game phases, ghost/spectator channels, and basic host controls. Its seven live game tables have no dedicated persistent player statistics or completed-match records. The authoritative function calculates winners, but persistent accounting must be added.
 
-- واجهة عربية افتراضياً، تبديل إلى الإنجليزية، واتجاه عرض مناسب لكل لغة.
-- دخول ضيف، وواجهات تسجيل ودخول للحسابات. الاسم والصورة واللغة محفوظة في بيانات الحساب، وليست في ملف لاعب مستقل.
-- إنشاء غرف عامة وخاصة، رمز دعوة، سعة ٥–٢٠ لاعباً، انتظار واستعداد.
-- بطاقات مصورة، أدوار أساسية وإضافية، توزيع تلقائي ومجموعة أدوار يحددها المضيف مع تعيينات عشوائية سرية.
-- مراحل الليل والنهار والنقاش والتصويت والنتائج، قدرات، أشباح ومشاهدون.
-- تحكم أولي للمضيف: التصويت السري أو العلني، كشف الأدوار، مدة عامة، إيقاف واستئناف، انتقال بين المراحل في الأوضاع المسموح بها، إعلان، إزالة لاعب قبل البداية، ولعبة جديدة بعد النهاية.
-- أوامر لعب مركزية تتحقق من العضوية والصلاحيات، مع فصل معلومات الدور والتحقيق الخاص عن بيانات اللاعبين العامة. سياسات حماية الصفوف مفعّلة على جداول اللعبة السبعة الحالية.
-- اختبارات محفوظة لقواعد الأدوار ولعب بجلسات مستقلة. لم تُعد تشغيل هذه الاختبارات في هذا الفحص؛ وجودها لا يعني اجتياز المتطلبات الجديدة.
+Previously confirmed gaps remain in scope: shared artwork, missing host badges, incomplete localization, automatic optional roles, blocked Survivor self-selection, and secret-vote identities returned after voting.
 
-### الفجوات المؤكدة
+## Stage 1 implementation order after approval
 
-- الصور الحالية مشتركة بين اللغتين، وبطاقات اللاعبين لا تعرض علامة المضيف أو اتصال اللاعب.
-- التوزيع التلقائي يعطي مافيا واحدة لـ٥–٧ واثنتين من ٨، لكنه يضيف الحارس تلقائياً من ١١ لاعباً؛ المطلوب الجديد يجعل الأدوار الإضافية اختيارية.
-- تحكم المضيف لا يشمل الحظر، مساعد المضيف، سجل الإجراءات، إغلاق الغرفة، أو مدد وقواعد تصويت مستقلة كاملة.
-- المشاهد ممنوع من التصويت والقدرات، لكن له دردشة منفصلة يمكنه الكتابة فيها، ولا تصله دردشة الأحياء العامة حالياً؛ هذا لا يطابق السياسة الجديدة الافتراضية للمشاهد.
-- لا يوجد تكامل LiveKit في المشروع أو نظام إحصاءات وترتيب في الجداول الحالية.
-- التزامن الحالي يجمع تحديثات حية لبعض الجداول مع جلب حالة الغرفة كل ثلاث ثوانٍ. الانتقال التلقائي ينفذه طلب من عميل متصل بعد الموعد؛ ليس مهمة مستقلة تعمل عند غياب كل العملاء.
-- تحديث الصفحة يفتح نافذة الانضمام من رابط الغرفة بدلاً من استعادة شاشة المباراة مباشرة. لا يوجد نظام واضح لمهلة إعادة الاتصال أو نقل المضيف الآمن.
-- تأكيد البريد وتحويل الضيف إلى حساب دائم يحتاجان اختباراً فعلياً، ولا يُعتبران مكتملين اعتماداً على وجود الواجهة.
+### 1. Baseline and compatibility
 
-## المرحلة الأولى — الواجهة وبنية اللعب الأساسية
+- Record a recoverable starting version and run existing unit/routing and multiplayer tests in isolated test rooms.
+- Preserve existing architecture, account identities, role abilities, host controls, and permitted public reveal rules.
+- Inventory all match-ending and replay paths before changing result accounting.
+- Preview and published gameplay share Lovable Cloud: do not alter real matches while testing.
 
-1. تثبيت نقطة رجوع من النسخة الحالية قبل التغييرات الكبيرة، وتحديد اختبارات الأساس التي ستُعاد.
-2. تحسين بطاقات اللاعبين: صورة أكبر وواضحة، اسم، حي/مقصى/مشاهد، وعلامة المضيف؛ شبكة مناسبة للهاتف والحاسوب. لا طاولة ثلاثية الأبعاد ولا غرفة افتراضية.
-3. استكمال توحيد العربية والإنجليزية في النصوص والحالات، وحفظ اختيار اللغة؛ إعداد مجموعتين أصليتين من صور الشخصيات بحسب اللغة مع ثبات هوية الدور.
-4. تحسين تدفق إنشاء الغرفة والدعوة والانضمام والانتظار دون فقد الميزات الحالية.
-5. جعل المجموعة التلقائية الأساسية: مافيا، طبيب، محقق، ومواطنون. مافيا واحدة لـ٥–٧ لاعبين نشطين واثنتان من ٨ فأكثر، دون احتساب المشاهدين. تبقى الأدوار الإضافية متاحة عند اختيار المضيف فقط.
-6. اختبار غرف تضم ٥ و٧ و٨ لاعبين مع مشاهدين، سرية الأدوار، والعربية والإنجليزية على الهاتف والحاسوب.
+### 2. Persistent player identity and statistics
 
-**شرط إنهاء المرحلة:** اجتياز تجربة إنشاء/انضمام/استعداد/توزيع ولعبة أساسية بجلسات مستقلة، وعدم تراجع الميزات الحالية. لا صوت ولا إحصاءات في هذه المرحلة.
+- Store a player profile associated with the existing authenticated identity for both guests and registered accounts. Do not identify players by nickname or avatar.
+- Maintain total completed matches, wins, losses, and points; retain room for valid draws under the previously specified scoring rules.
+- Repeated initialization, refresh, reconnect, and parallel requests must reuse the same profile rather than create duplicates.
+- Store statistics in Lovable Cloud, not browser counters. Restore them on later sessions when the same identity is restored.
+- Preserve statistics when an existing guest identity is converted to a permanent account; do not merge unrelated accounts by display name or email alone.
+- Show the player's own statistics in the existing account area and the completed-match summary, with Arabic and English labels.
+- Guest persistence depends on retaining the guest session. Clearing browser storage, signing out of an anonymous identity, or using another device cannot safely recover an unlinked guest by nickname. Explain this limitation and offer the existing permanent-account conversion path.
 
-## المرحلة الثانية — تحكم المضيف وقواعد المباراة
+### 3. Authoritative automatic results and exactly-once accounting
 
-1. إدارة الغرفة واللاعبين: تعديل الإعدادات المسموح بها، إنهاء المباراة وإعادة تشغيلها وإغلاق الغرفة، إزالة وحظر، تحويل إلى مشاهد، وضبط الدردشة.
-2. مساعد مضيف بصلاحيات محددة يمنحها المضيف؛ لا نقل ملكية ولا صلاحية ضمنية، ولا كشف أدوار خاصة.
-3. مدد مستقلة للنقاش والتصويت والليل والقدرات والدفاع والنتائج، مع تمديد وتقليل وإيقاف واستئناف وتجاوز المرحلة وإعادة التصويت بضوابط تمنع الاستفادة من أصوات قديمة.
-4. قواعد تصويت واضحة: إلزامي أو اختياري، حد الأصوات المطلوبة، معالجة التعادل، وإظهار النتائج. الحفاظ على عدم طرد أحد عند التعادل كإعداد افتراضي.
-5. ضبط المشاهد: قراءة المحتوى العام المسموح، دون كتابة افتراضياً، ودون تصويت أو قدرة أو أسرار. تبقى قناة الأشباح معزولة.
-6. إعداد الأدوار قبل البداية: تفعيل الإضافية وأعدادها، ثم تعريف شخصيات وأدوار مخصصة باستخدام قدرات محددة ومدعومة، وعدد الاستخدام ومرحلة الاستخدام. لا تنفيذ تعليمات أو برامج يكتبها المضيف، ولا تعديل سري للأدوار أثناء اللعب؛ التغيير يتطلب إيقافاً وإعادة إعداد معلنة.
-7. تسجيل إجراءات الإدارة والصلاحيات والحظر والإعادة، مع منع تحكم غير المخولين من الخادم.
-8. اختبارات المضيف والمساعد وغير المخول، الحظر، المشاهد والأشباح، المدد، التعادل، القدرات ونتائج المباراة.
+- Keep outcome calculation server-authoritative. Town wins when no Mafia remain; Mafia wins at parity with living Town, following the existing neutral-role rules.
+- Preserve existing optional-role outcomes: Jester wins when voted out, and a Survivor alive at completion also wins. Determine each participant's result from the server-held role and final outcome, never client claims.
+- Capture the active participant roster when the match starts; include eliminated players in their team's final result and exclude spectators.
+- Assign a distinct match identity for each started game, including replay within the same room. Do not use room ID or round number alone as match identity.
+- At a valid terminal outcome, atomically persist the completed match and one result per participating player, updating totals in the same protected transaction.
+- Apply the already specified scoring: win +3, loss 0, valid completed draw +1. A tied vote is not a drawn match and generates no statistics update. Do not introduce a new draw-ending mechanism in Stage 1.
+- Enforce one completed record per match and one participant result per match/player. Duplicate, concurrent, delayed, refreshed, or reconnected requests must not score again.
+- Abandoned, incomplete, canceled, or administrative restarts without a valid terminal result generate no wins, losses, points, or completed-match increment.
+- Preserve recorded results through replay; a new game must not overwrite an earlier completion. Do not infer or backfill historical matches from incomplete room state.
 
-**شرط إنهاء المرحلة:** اجتياز اختبارات الصلاحيات وتجربة مباراة كاملة بالتحكم الجديد، مع استمرار سرية الأدوار.
+### 4. Role privacy and core regression blockers
 
-## المرحلة الثالثة — الصوت الحقيقي الاختياري
+- Each participant receives only their own hidden assignment. Guests, registered players, reconnecting players, and player-hosts follow the same privacy rules.
+- Spectators never receive hidden roles. Host status alone grants no hidden-role access; preserve only explicitly permitted public reveal behavior under the existing game rules, not a new host-only secret view.
+- Inspect returned game state, private queries, live updates, statistics, and result summaries. Public records must not publish role assignments that remain hidden under the selected reveal rules.
+- Keep investigation results and actions private to their owner. Public avatar choices must not track assigned roles or leak assignments.
+- Fix secret voting so anonymous totals, not voter-target mappings, are returned in secret mode after voting. Preserve public voting and the caller's own vote.
+- Fix Survivor self-selection through the actual screen, preserving one-use protection and all other abilities.
+- Strengthen private invitation access with a compatible approach. Clearly distinguish removal from banning; persistent bans remain Stage 2.
 
-1. تقييم ملاءمة LiveKit والاستضافة والتكاليف والاتصال بالمشروع أولاً؛ لا تفعيل خدمة مدفوعة أو اشتراك دون موافقة منفصلة.
-2. بعد توفير اتصال الخدمة وبياناتها الخاصة المحفوظة بأمان، تنفيذ صوت فعلي مع إصدار أذونات الاتصال من الخادم فقط.
-3. مفتاح تشغيل الصوت للمضيف عند الإنشاء وبعده، تحكم عام وفردي، وحالات ميكروفون حقيقية ورسائل رفض الإذن أو تعطل الاتصال.
-4. تطبيق الأذونات حسب المرحلة: عامة للأحياء نهاراً بحسب إعداد المضيف، ومنع التواصل العام ليلاً، وقناة مافيا خاصة اختيارية لا يدخلها غير المخولين.
-5. المشاهد يستمع فقط إلى القنوات العامة المسموحة. قناة الأشباح الصوتية تضاف فقط إذا أمكن ضمان عزلها.
-6. تحديث الأذونات عند تغير المرحلة أو حالة اللاعب أو مغادرته، وعزل الغرف، واختبار إعادة الاتصال.
-7. اختبار صوت مسموع فعلياً بين جلسات وأجهزة مستقلة؛ لا اعتبار ظهور زر الميكروفون دليلاً على عمل الصوت.
+### 5. Player cards, languages, and existing room flows
 
-**شرط إنهاء المرحلة:** نجاح الصوت ومنع الإرسال غير المسموح وتسرب الصوت الخاص. إذا تعذر توفير الخدمة، تُسجل المرحلة متوقفة ولا تُستبدل بواجهة صوت وهمية.
+- Improve readable portraits, names, readiness, living/eliminated/spectator states, and host badge on phone and desktop.
+- Keep player-card presentation; no 3D/2.5D table, virtual room, or simulated microphones.
+- Provide culturally distinct Arabic/international original artwork with stable role identity.
+- Complete Arabic/English labels, accessibility text, errors, and preference restoration; Arabic defaults to RTL, English to LTR.
+- Polish creation, invitation, joining, waiting, and error feedback without replacing working flows.
+- Restore the same member's room and own role after refresh/reconnect as needed for Stage 1 privacy and persistence tests. Advanced absence grace periods and host transfer remain Stage 4.
 
-## المرحلة الرابعة — الإحصاءات والاستعادة والتزامن والتحقق النهائي
+### 6. Basic distribution
 
-1. حفظ هوية وملف اللاعب وإحصاءاته في Lovable Cloud للضيف والحساب الدائم.
-2. تسجيل نتيجة كل مباراة مرة واحدة لكل لاعب نشط: فوز +٣، تعادل +١، خسارة ٠. تستبعد الإعادة الإدارية أو المباراة الملغاة من احتساب نتيجة غير حقيقية، ويُحدد معنى التعادل لكل نهاية قبل التنفيذ.
-3. حساب المباريات والفوز والخسارة والتعادل والنقاط ونسبة الفوز وتكرار الأدوار وسجل المباريات وأفضل سلسلة انتصارات والترتيب العام من النتائج المعتمدة.
-4. ربط تاريخ الضيف بالحساب الدائم دون فقد أو تكرار، واختبار تأكيد البريد والتحويل بالوسيلة الفعلية المتاحة.
-5. استعادة المباراة بعد تحديث الصفحة وانقطاع مؤقت، مهلة عودة قابلة للضبط، منع أصوات وقدرات مكررة، وحفظ الدور والتقدم.
-6. استكمال التزامن للحالة والدردشة والنتائج والأذونات، ومعالجة المراحل المتأخرة عند العودة حتى إذا غاب جميع العملاء؛ لا إضافة تشغيل دوري متكرر بلا حاجة أو قرار واضح.
-7. نقل مضيف آمن بعد تحقق الغياب والأهلية، مع سجل إداري ومنع الاستيلاء على الغرفة.
-8. تدقيق نهائي للصلاحيات وحماية النتائج والإحصاءات والأدوار والصوت؛ اختبارات محاولات غير مصرح بها، مباريات متزامنة، اتصال ضعيف، ومختلف أعداد اللاعبين.
+- Default deck: one basic Mafia for 5–7 active players, two for 8–20, one Doctor, one Detective, and remaining Citizens.
+- Exclude spectators from capacity, readiness requirements, role distribution, and statistics.
+- Additional roles remain available only through explicit host selection; preserve randomized secret assignment in manual distribution.
+- Update the authoritative rules and the screen's deck helper together. Do not add private Mafia coordination or new role capabilities without separate scope approval.
 
-**شرط إنهاء المرحلة:** اجتياز كل الاختبارات المطلوبة وتقرير واضح بالنتائج والنواقص والخدمات الخارجية. الأمن ليس مؤجلاً إلى هذه المرحلة؛ يُفرض ويُختبر عند كل إضافة منذ المرحلة الأولى.
+## Technical details
 
-## تفاصيل تقنية وحدود التغيير
+Use additive Lovable Cloud changes for identity-linked profiles, distinct matches, and participant results. Keep finalization in locked transactions with database-enforced profile and match/player uniqueness. Use one authoritative source of totals; clients cannot submit outcomes or edit points. Restrict new reads to the player's own statistics, with protected writes and explicit authorization. Preserve generated integrations and migration history. Review sensitive changes independently before executing regression tests. No unrelated refactoring or paid services.
 
-- الحفاظ على TanStack Start وLovable Cloud وبنية الواجهة الحالية؛ لا استبدال شامل.
-- إبقاء تعديلات اللعب ضمن معاملات مقفلة مركزية، والتحقق من كل إجراء على الخادم، لا بمجرد إخفاء الأزرار.
-- تطوير مخطط البيانات بإضافات متوافقة مع النسخة الحالية، وفصل معلومات الأدوار والأفعال الخاصة عن الحضور والإدارة والإحصاءات العامة.
-- أذونات مساعد المضيف صريحة وقابلة للسحب، ونتائج المباريات لها مفاتيح تمنع التكرار.
-- لا نشر الأسرار في الواجهة، ولا عرض الأدوار الخاصة للمضيف باعتباره مديراً.
-- إدخال المكتبات والخدمات الجديدة فقط عند مرحلتها وبعد التحقق من ملاءمتها. لا طلب مفاتيح الصوت الآن.
-- كل مرحلة تنتهي بفحص الأخطاء واختبارات القواعد وتجارب متصفح وجلسات مستقلة؛ مراجعة أمنية مستقلة عند تغييرات الصلاحيات أو البيانات الحساسة.
-- حفظ نقطة رجوع قبل التغييرات الكبيرة باستخدام آلية المشروع المتاحة، دون تغيير فرع العمل أو كتابة تاريخ Git من جديد.
+## Stage 1 acceptance tests
 
-## تقرير نهاية كل مرحلة
+| Area | Acceptance evidence |
+| --- | --- |
+| Baseline | Relevant existing unit/routing and multiplayer tests pass before and after changes; report and resolve applicable pre-existing failures. |
+| Distribution | 5/7/8-player rooms with spectators, boundaries through 20, exact Mafia counts, Doctor/Detective, optional roles absent by default, private manual assignments. |
+| Registered persistence | Same profile/totals across matches, refresh, sign-out/sign-in, and restored sessions; parallel initialization creates no duplicates. |
+| Guest persistence | Same retained identity/totals across matches, reconnects, refresh, and browser restart; conversion preserves results where confirmation is testable. |
+| Victory | No Mafia means Town victory; parity means Mafia victory; correct living counts exclude spectators/eliminated players. Eliminated teammates still share a team win. Existing Jester/Survivor outcomes remain correct. |
+| Accounting | Automatic completion creates one match and one result per participant. One win plus one loss gives 2 matches, 1 win, 1 loss, 3 points. |
+| Duplicate prevention | Repeated/concurrent finalization, late requests, refresh, and reconnect never score twice. Two games in one room retain distinct match records. |
+| Non-completion | Abandoned/incomplete games do not change totals; tied voting is not match completion. |
+| Spectators | No hidden role, vote, ability, match result, or statistics increment; previous personal totals remain unchanged. |
+| Privacy | Independent guest, registered, spectator, nonmember, host, and reconnecting sessions test returned state, direct queries, live updates, and statistics/results for hidden-role/private-action leaks. |
+| Tampering | Forged outcomes, point changes, other-player edits, and duplicate result writes are rejected. |
+| Regressions | Survivor self-protection works through the screen once; secret voting hides other voter identities; public voting and isolated ghost chat still work. |
+| Languages/layout | Arabic/RTL and English/LTR flows, results, statistics, errors, and privacy checks on desktop and phone. |
 
-عرض ما يستطيع اللاعب والمضيف استخدامه فعلياً، التغييرات المهمة، الاختبارات التي نُفذت ونتائجها، ما لم يُختبر أو تعطل، وما ينتظر موافقة أو خدمة خارجية. لا تُوصف ميزة بأنها مكتملة قبل اختبارها.
+## Completion report and stop condition
 
-## خارج النطاق
+After Stage 1, report completed work, every test performed and its result, data/privacy checks, remaining limitations, services or confirmations still needed, and anything not verified. Distinguish code inspection from executed tests. Do not claim email confirmation or guest conversion verified if delivery cannot be exercised.
 
-السرد الصوتي والموسيقى الكاملة والإنجازات والطاولات ثلاثية الأبعاد ليست ضمن هذه الخطة. لا إعادة إنشاء المشروع ولا حذف ميزات تعمل دون تفسير سبب واضح.
+Stage 1 completes only when its applicable acceptance tests pass and existing functionality has not regressed. Stop afterward. Do not proceed to Stage 2 without separate explicit approval.
+
+## Deferred stages and exclusions
+
+- Stage 2 remains host administration and rules: assistants with limited permissions, room management, bans, administrative logs, independent timers, voting controls, spectator public read-only chat, and advanced role configuration.
+- Stage 3 remains real optional host-controlled voice, subject to connection, cost, and separate service approval; no simulated audio.
+- Stage 4 retains advanced statistics/leaderboards, broader history views, advanced recovery and synchronization, absence handling, validated host transfer, and final verification. Basic persistent statistics and exactly-once completion are now Stage 1 and must not be postponed or implemented twice.
+- Narration, full music, achievements, virtual tables, replacement apps, unrelated features, and automatic historical backfills are excluded.
