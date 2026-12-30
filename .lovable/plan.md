@@ -8,12 +8,6 @@ Extend the existing project; do not rebuild or replace it. Preserve all previous
 
 Basic persistent statistics and exactly-once match recording move from Stage 4 to Stage 1. Advanced statistics/leaderboards stay deferred; no stage is approved.
 
-## Confirmed foundation and gaps
-
-The existing TanStack Start/Lovable Cloud project already contains bilingual account/room flows, role decks, complete game phases, ghost/spectator channels, and basic host controls. Its seven live game tables have no dedicated persistent player statistics or completed-match records. The authoritative function calculates winners, but persistent accounting must be added.
-
-Previously confirmed gaps remain in scope: shared artwork, missing host badges, incomplete localization, automatic optional roles, blocked Survivor self-selection, and secret-vote identities returned after voting.
-
 ## Stage 1 implementation order after approval
 
 ### 1. Baseline and compatibility
