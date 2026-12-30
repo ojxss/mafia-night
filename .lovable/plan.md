@@ -2,11 +2,11 @@
 
 ## Approval and scope
 
-Status: awaiting explicit approval. This revision is planning only; no application code, gameplay data, database structure, or connected service will change before approval.
+Awaiting explicit approval. Planning only: no application, gameplay data, database, or service changes before approval.
 
 Extend the existing project; do not rebuild or replace it. Preserve all previously proposed Stage 1 requirements and working functionality. After Stage 1, stop and deliver a detailed testing report. Stage 2 requires separate approval.
 
-Basic persistent player statistics and automatic, exactly-once match recording move from Stage 4 into Stage 1. Advanced statistics and leaderboards remain deferred. This is not approval to implement any stage.
+Basic persistent statistics and exactly-once match recording move from Stage 4 to Stage 1. Advanced statistics/leaderboards stay deferred; no stage is approved.
 
 ## Confirmed foundation and gaps
 
@@ -18,20 +18,15 @@ Previously confirmed gaps remain in scope: shared artwork, missing host badges, 
 
 ### 1. Baseline and compatibility
 
-- Record a recoverable starting version and run existing unit/routing and multiplayer tests in isolated test rooms.
-- Preserve existing architecture, account identities, role abilities, host controls, and permitted public reveal rules.
-- Inventory all match-ending and replay paths before changing result accounting.
-- Preview and published gameplay share Lovable Cloud: do not alter real matches while testing.
+Record a recoverable starting version; run existing tests in isolated rooms. Preserve architecture, identities, abilities, host controls, and permitted public reveal rules. Inventory match-ending and replay paths. Preview and published gameplay share Lovable Cloud: protect real matches.
 
 ### 2. Persistent player identity and statistics
 
-- Store a player profile associated with the existing authenticated identity for both guests and registered accounts. Do not identify players by nickname or avatar.
-- Maintain total completed matches, wins, losses, and points; retain room for valid draws under the previously specified scoring rules.
-- Repeated initialization, refresh, reconnect, and parallel requests must reuse the same profile rather than create duplicates.
-- Store statistics in Lovable Cloud, not browser counters. Restore them on later sessions when the same identity is restored.
-- Preserve statistics when an existing guest identity is converted to a permanent account; do not merge unrelated accounts by display name or email alone.
-- Show the player's own statistics in the existing account area and the completed-match summary, with Arabic and English labels.
-- Guest persistence depends on retaining the guest session. Clearing browser storage, signing out of an anonymous identity, or using another device cannot safely recover an unlinked guest by nickname. Explain this limitation and offer the existing permanent-account conversion path.
+- Store a profile linked to the existing guest/registered authenticated identity, never nickname or avatar. Repeated/parallel initialization must reuse it.
+- Persist completed matches, wins, losses, and points in Lovable Cloud. Restore totals across matches, reconnects, and later retained-identity sessions.
+- Preserve guest results on conversion to a permanent account; never merge unrelated accounts by display name or email alone.
+- Show personal statistics in the existing account area and completed-match summary in both languages.
+- Guest recovery requires the retained session. Cleared browser storage, anonymous sign-out, or a different device cannot safely recover an unlinked guest by nickname. Explain this and offer existing account conversion.
 
 ### 3. Authoritative automatic results and exactly-once accounting
 
@@ -101,7 +96,10 @@ Stage 1 completes only when its applicable acceptance tests pass and existing fu
 
 ## Deferred stages and exclusions
 
-- Stage 2 remains host administration and rules: assistants with limited permissions, room management, bans, administrative logs, independent timers, voting controls, spectator public read-only chat, and advanced role configuration.
-- Stage 3 remains real optional host-controlled voice, subject to connection, cost, and separate service approval; no simulated audio.
-- Stage 4 retains advanced statistics/leaderboards, broader history views, advanced recovery and synchronization, absence handling, validated host transfer, and final verification. Basic persistent statistics and exactly-once completion are now Stage 1 and must not be postponed or implemented twice.
-- Narration, full music, achievements, virtual tables, replacement apps, unrelated features, and automatic historical backfills are excluded.
+Stage 2: expanded host management, limited assistants, bans/logs, timers/voting controls, spectator public read-only chat, and advanced roles.
+
+Stage 3: real optional host-controlled voice after connection/cost approval, never simulated audio.
+
+Stage 4: advanced statistics/leaderboards/history, broader recovery/synchronization, absence handling, validated host transfer, and final verification. Basic statistics and exactly-once completion now belong to Stage 1.
+
+No narration, full music, achievements, virtual tables, replacement app, unrelated features, or historical backfills.
