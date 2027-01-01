@@ -85,7 +85,7 @@ Use identity-linked profiles, distinct match IDs, protected participant results,
 
 Report completed work, executed tests/results, data/privacy checks, limitations, pending confirmations, and unverified items. Inspection is not an executed test; do not claim untested email delivery/conversion verified.
 
-Stage 1 completes only when its applicable acceptance tests pass and existing functionality has not regressed. Stop afterward. Do not proceed to Stage 2 without separate explicit approval.
+Complete only after applicable tests pass without regression; stop afterward. Stage 2 requires separate approval.
 
 ## Deferred stages and exclusions
 
