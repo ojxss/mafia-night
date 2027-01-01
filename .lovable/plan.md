@@ -2,11 +2,11 @@
 
 ## Approval and scope
 
-Awaiting explicit approval. Planning only: no application, gameplay data, database, or service changes before approval.
+Stage 1 approved conditionally. Begin non-destructive baseline inspection, code review, and isolated tests; database changes remain blocked until downloadable export and backup evidence are provided and verified.
 
 Extend, never replace, the existing project. Preserve all Stage 1 requirements and working features. Stop after Stage 1 with a detailed testing report; Stage 2 needs separate approval.
 
-Basic statistics/exactly-once recording move to Stage 1; advanced statistics stay deferred. No stage is approved.
+Basic statistics/exactly-once recording belong to Stage 1; advanced statistics stay deferred. Stages 2–4 are not approved.
 
 ## Stage 1 implementation order after approval
 

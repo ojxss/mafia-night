@@ -1,10 +1,12 @@
-# Stage One
-- [x] Server-authoritative room/game rules and private data access
-- [x] Arabic/English homepage, guest and account access
-- [x] Rooms, waiting room, illustrated role cards and host controls
-- [x] Night actions, discussion, voting, outcomes and isolated ghost chat
-- [x] Independent-session gameplay/security tests and mobile visual check
+# Final Revised Stage 1 — conditionally approved
 
-Stage Two is not started.
+- [x] Record approval and database safety gate; preserve existing game mechanics and pending scoring.
+- [x] Run existing local baseline tests: 9 passed, no game-data writes.
+- [ ] Exercise offline room controls and bilingual browser flows without live game writes.
+- [ ] Incrementally improve Stage 1 frontend and test each change.
+- [ ] Verify export and backup evidence — waiting for owner; no database writes or migrations beforehand.
+- [ ] Add persistent identity/statistics, unique matches/results, test isolation, and authoritative privacy/distribution updates after the safety gate.
+- [ ] Run live isolated acceptance tests after verified safety prerequisites.
+- [ ] Deliver full Stage 1 implementation/testing report and stop.
 
-Pending owner confirmation: dedicated stored player profiles; nickname/avatar/language currently persist in account metadata. Email registration UI is present; email confirmation delivery and guest-to-permanent conversion were not exercised.
+Numerical points remain unapproved. Stage 2, Stage 3, and Stage 4 are not authorized.
