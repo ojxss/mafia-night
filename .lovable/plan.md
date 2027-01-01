@@ -1,57 +1,43 @@
-# Mafia Night — Revised Stage 1 Plan
+# Mafia Night — Final Revised Stage 1 Plan
 
 ## Approval and scope
 
 Awaiting explicit approval. Planning only: no application, gameplay data, database, or service changes before approval.
 
-Extend the existing project; do not rebuild or replace it. Preserve all previously proposed Stage 1 requirements and working functionality. After Stage 1, stop and deliver a detailed testing report. Stage 2 requires separate approval.
+Extend, never replace, the existing project. Preserve all Stage 1 requirements and working features. Stop after Stage 1 with a detailed testing report; Stage 2 needs separate approval.
 
-Basic persistent statistics and exactly-once match recording move from Stage 4 to Stage 1. Advanced statistics/leaderboards stay deferred; no stage is approved.
+Basic statistics/exactly-once recording move to Stage 1; advanced statistics stay deferred. No stage is approved.
 
 ## Stage 1 implementation order after approval
 
 ### 1. Baseline and compatibility
 
-Record a recoverable starting version; run existing tests in isolated rooms. Preserve architecture, identities, abilities, host controls, and permitted public reveal rules. Inventory match-ending and replay paths. Preview and published gameplay share Lovable Cloud: protect real matches.
+Preserve architecture, identities, abilities, host controls, and permitted public reveal rules. Inventory ending/replay paths and audit test scripts before running them. Apply the safety gate below before any database changes.
 
-### 2. Persistent player identity and statistics
+### 2. Identity and persistent statistics
 
-- Store a profile linked to the existing guest/registered authenticated identity, never nickname or avatar. Repeated/parallel initialization must reuse it.
-- Persist completed matches, wins, losses, and points in Lovable Cloud. Restore totals across matches, reconnects, and later retained-identity sessions.
-- Preserve guest results on conversion to a permanent account; never merge unrelated accounts by display name or email alone.
-- Show personal statistics in the existing account area and completed-match summary in both languages.
-- Guest recovery requires the retained session. Cleared browser storage, anonymous sign-out, or a different device cannot safely recover an unlinked guest by nickname. Explain this and offer existing account conversion.
+Reuse one profile per authenticated guest/account identity, never nickname/avatar, even under parallel initialization. Persist completed matches, wins, losses, and pending points in Lovable Cloud across matches and retained-identity sessions. Show personal totals in the existing account and match summary in both languages. Guest conversion must preserve results without merging unrelated accounts.
 
-### 3. Authoritative automatic results and exactly-once accounting
+An unlinked guest needs the retained session: cleared browser storage, anonymous sign-out, or another device cannot safely recover by nickname. Explain this and offer existing account conversion.
 
-- Keep outcome calculation server-authoritative. Town wins when no Mafia remain; Mafia wins at parity with living Town, following the existing neutral-role rules.
-- Preserve existing optional-role outcomes: Jester wins when voted out, and a Survivor alive at completion also wins. Determine each participant's result from the server-held role and final outcome, never client claims.
-- Capture the active participant roster when the match starts; include eliminated players in their team's final result and exclude spectators.
-- Assign a distinct match identity for each started game, including replay within the same room. Do not use room ID or round number alone as match identity.
-- At a valid terminal outcome, atomically persist the completed match and one result per participating player, updating totals in the same protected transaction.
-- Apply the already specified scoring: win +3, loss 0, valid completed draw +1. A tied vote is not a drawn match and generates no statistics update. Do not introduce a new draw-ending mechanism in Stage 1.
-- Enforce one completed record per match and one participant result per match/player. Duplicate, concurrent, delayed, refreshed, or reconnected requests must not score again.
-- Abandoned, incomplete, canceled, or administrative restarts without a valid terminal result generate no wins, losses, points, or completed-match increment.
-- Preserve recorded results through replay; a new game must not overwrite an earlier completion. Do not infer or backfill historical matches from incomplete room state.
+### 3. Automatic results and exactly-once accounting
 
-### 4. Role privacy and core regression blockers
+- Record the existing server's valid terminal outcome; do not replace victory rules. Derive individual results from private server roles, including existing Jester/Survivor outcomes, never client claims.
+- Capture active participants at start, including later-eliminated teammates; exclude spectators.
+- Give each started game a distinct match identity, including replay. Atomically record one completion and one result per participant and update totals; enforce uniqueness against parallel/repeated/delayed requests, refresh, and reconnect.
+- No implemented scoring rules were found. Numerical awards remain pending separate approval: no +3/0/+1 assumptions, including assumed zero. Retain point tracking but leave unapproved awards unset and display “Points pending approval.” Final points tests wait for confirmation.
+- Tied voting is not a drawn match. Add no draw-ending mechanism. Incomplete/abandoned/canceled games and invalid administrative restarts produce no completed-match increment, win/loss, or points.
+- Replay retains previous results; never backfill historical matches from incomplete state.
 
-- Each participant receives only their own hidden assignment. Guests, registered players, reconnecting players, and player-hosts follow the same privacy rules.
-- Spectators never receive hidden roles. Host status alone grants no hidden-role access; preserve only explicitly permitted public reveal behavior under the existing game rules, not a new host-only secret view.
-- Inspect returned game state, private queries, live updates, statistics, and result summaries. Public records must not publish role assignments that remain hidden under the selected reveal rules.
-- Keep investigation results and actions private to their owner. Public avatar choices must not track assigned roles or leak assignments.
-- Fix secret voting so anonymous totals, not voter-target mappings, are returned in secret mode after voting. Preserve public voting and the caller's own vote.
-- Fix Survivor self-selection through the actual screen, preserving one-use protection and all other abilities.
-- Strengthen private invitation access with a compatible approach. Clearly distinguish removal from banning; persistent bans remain Stage 2.
+### 4. Privacy and regression blockers
 
-### 5. Player cards, languages, and existing room flows
+Return only the caller's hidden assignment, private actions, and investigation. Apply the same checks to guests, accounts, reconnects, and player-hosts. Spectators never receive hidden roles; host status grants no secret view. Preserve only existing rule-permitted public reveals. Audit queries, returned state, live updates, statistics/results, and avatars for leaks.
 
-- Improve readable portraits, names, readiness, living/eliminated/spectator states, and host badge on phone and desktop.
-- Keep player-card presentation; no 3D/2.5D table, virtual room, or simulated microphones.
-- Provide culturally distinct Arabic/international original artwork with stable role identity.
-- Complete Arabic/English labels, accessibility text, errors, and preference restoration; Arabic defaults to RTL, English to LTR.
-- Polish creation, invitation, joining, waiting, and error feedback without replacing working flows.
-- Restore the same member's room and own role after refresh/reconnect as needed for Stage 1 privacy and persistence tests. Advanced absence grace periods and host transfer remain Stage 4.
+Fix secret voting to return anonymous totals, not other voter identities; preserve public voting and the caller's vote. Fix Survivor self-selection without changing its one-use ability. Strengthen private invitations compatibly; distinguish removal from banning, with persistent bans deferred.
+
+### 5. Cards, languages, and room flows
+
+Improve portraits, names, readiness, living/eliminated/spectator states, and host badge on phone/desktop. Keep player cards: no virtual table/room or simulated microphones. Provide culturally distinct Arabic/international artwork with stable role identity. Complete localized labels/accessibility/errors and preference restoration; Arabic RTL, English LTR. Polish creation/invitation/joining/waiting without replacing functionality. Restore the same member's own role/room on refresh as needed for Stage 1; advanced absence handling/host transfer stays deferred.
 
 ### 6. Basic distribution
 
@@ -60,31 +46,44 @@ Record a recoverable starting version; run existing tests in isolated rooms. Pre
 - Additional roles remain available only through explicit host selection; preserve randomized secret assignment in manual distribution.
 - Update the authoritative rules and the screen's deck helper together. Do not add private Mafia coordination or new role capabilities without separate scope approval.
 
+## Verified existing rules to preserve
+
+Town wins with no living Mafia; Mafia wins at parity or greater than living Town. Current Town count excludes Jester/Survivor and spectators; checks follow night/voting resolution. Jester voted out wins; living Survivor is described as an additional winner, not a terminal team. Tied voting eliminates nobody.
+
+Boss/Deceiver cannot attack Mafia teammates; preserve highest-count attack and target-ID tie-break. Doctor can protect self/others and cancels attacks; Bodyguard protects another and substitutes if unprotected. Detective/Spy report only Boss as Mafia (Deceiver appears innocent). Citizens/Jester have no night ability. Hunter shoots once; Survivor self-protects once. Preserve phase timing, resolution order, and permitted reveals.
+
+Test these before editing ending paths. Fix only Survivor's screen selection; previously agreed deck changes do not authorize new mechanics.
+
+## Test isolation and database safety gate
+
+Before migrations, retain a downloadable database export from **More → Database → Manage → Settings → Export project data**. The owner checks the newest UTC snapshot in **More → Database → Manage → Backups**. No tool reads backup inventory; backup evidence is pending and database changes are blocked until supplied.
+
+Daily snapshots cover schema/data, not storage; no point-in-time recovery. Same-project restore loses later data and reverts schema. Retain the export first; preserve affected storage separately through More → Storage. Do not restore during testing. Code rollback is not database recovery.
+
+Use dedicated test identities/rooms with protected server-owned test provenance. Reject mixed test/real participants and relabeling. Test results update test identities only, never real statistics. Audit scripts; mutations/cleanup target recorded test IDs only. Verify unrelated records/totals unchanged. No global cleanup, production-account testing, historical backfill, destructive migration, or real-record rewrite. Review additive compatibility and recovery steps before changes.
+
 ## Technical details
 
-Use additive Lovable Cloud changes for identity-linked profiles, distinct matches, and participant results. Keep finalization in locked transactions with database-enforced profile and match/player uniqueness. Use one authoritative source of totals; clients cannot submit outcomes or edit points. Restrict new reads to the player's own statistics, with protected writes and explicit authorization. Preserve generated integrations and migration history. Review sensitive changes independently before executing regression tests. No unrelated refactoring or paid services.
+Use identity-linked profiles, distinct match IDs, protected participant results, locked finalization, and database uniqueness. Clients cannot forge outcomes or edit points. Restrict personal statistics reads; preserve generated integrations/history. Review sensitive changes independently and test them. No unrelated refactoring or paid services.
 
 ## Stage 1 acceptance tests
 
-| Area | Acceptance evidence |
-| --- | --- |
-| Baseline | Relevant existing unit/routing and multiplayer tests pass before and after changes; report and resolve applicable pre-existing failures. |
-| Distribution | 5/7/8-player rooms with spectators, boundaries through 20, exact Mafia counts, Doctor/Detective, optional roles absent by default, private manual assignments. |
-| Registered persistence | Same profile/totals across matches, refresh, sign-out/sign-in, and restored sessions; parallel initialization creates no duplicates. |
-| Guest persistence | Same retained identity/totals across matches, reconnects, refresh, and browser restart; conversion preserves results where confirmation is testable. |
-| Victory | No Mafia means Town victory; parity means Mafia victory; correct living counts exclude spectators/eliminated players. Eliminated teammates still share a team win. Existing Jester/Survivor outcomes remain correct. |
-| Accounting | Automatic completion creates one match and one result per participant. One win plus one loss gives 2 matches, 1 win, 1 loss, 3 points. |
-| Duplicate prevention | Repeated/concurrent finalization, late requests, refresh, and reconnect never score twice. Two games in one room retain distinct match records. |
-| Non-completion | Abandoned/incomplete games do not change totals; tied voting is not match completion. |
-| Spectators | No hidden role, vote, ability, match result, or statistics increment; previous personal totals remain unchanged. |
-| Privacy | Independent guest, registered, spectator, nonmember, host, and reconnecting sessions test returned state, direct queries, live updates, and statistics/results for hidden-role/private-action leaks. |
-| Tampering | Forged outcomes, point changes, other-player edits, and duplicate result writes are rejected. |
-| Regressions | Survivor self-protection works through the screen once; secret voting hides other voter identities; public voting and isolated ghost chat still work. |
-| Languages/layout | Arabic/RTL and English/LTR flows, results, statistics, errors, and privacy checks on desktop and phone. |
+1. Baseline: relevant existing unit/routing and multiplayer tests before/after; report and resolve applicable regressions.
+2. Distribution: 5/7/8-player rooms with spectators, boundaries through 20, exact Mafia counts, Doctor/Detective, optional roles absent by default, private manual assignments.
+3. Persistence: accounts across sign-out/sign-in; retained guest identity across matches/reconnect/refresh/browser restart; no parallel duplicate profiles. Conversion retains results when confirmation can be tested.
+4. Actual mechanics: verified Town/Mafia counts and outcomes, Jester/Survivor, protection/investigation/guard/shot, timing/reveal rules, and eliminated teammates' results.
+5. Accounting: automatic single completion/result per participant. One win and one loss gives 2 matches, 1 win, 1 loss; points stay unset pending approval. Repeat/concurrent/late requests, refresh/reconnect never duplicate records. Replay preserves distinct matches.
+6. Non-completion: abandoned/incomplete games and tied voting alone generate no completed result or totals update.
+7. Spectators: no hidden roles, abilities, votes, match results, or statistics increment; prior personal totals unchanged. Ghost isolation remains intact.
+8. Privacy: independent guest/account/spectator/nonmember/host/reconnecting sessions inspect queries, state/responses, live updates, and statistics/results for private-role/action leaks.
+9. Tampering/isolation: reject forged outcomes/points, other-player edits, duplicate writes, mixed test/real participants, and provenance relabeling. Test mutations/cleanup touch only recorded test IDs; unrelated real records/totals remain unchanged.
+10. Backup/migrations: recorded export/snapshot evidence before database changes; compatible additive changes preserve real data, with documented recovery limitations.
+11. Screen regressions: Survivor self-protects once; secret votes hide identities, public voting still works.
+12. Both languages: Arabic/RTL and English/LTR flows, stats/results/errors and privacy tests on phone/desktop.
 
 ## Completion report and stop condition
 
-After Stage 1, report completed work, every test performed and its result, data/privacy checks, remaining limitations, services or confirmations still needed, and anything not verified. Distinguish code inspection from executed tests. Do not claim email confirmation or guest conversion verified if delivery cannot be exercised.
+Report completed work, executed tests/results, data/privacy checks, limitations, pending confirmations, and unverified items. Inspection is not an executed test; do not claim untested email delivery/conversion verified.
 
 Stage 1 completes only when its applicable acceptance tests pass and existing functionality has not regressed. Stop afterward. Do not proceed to Stage 2 without separate explicit approval.
 
