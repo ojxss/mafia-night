@@ -51,36 +51,68 @@ for (const lang of ['ar', 'en'] as const) {
   describe(`Offline room ability controls (${lang})`, () => {
     it('allows Survivor to select self and confirm existing self-protection', async () => {
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeEnabled();
-      expect(screen.getByRole('button', { name: other, exact: true })).toBeDisabled();
-      fireEvent.click(screen.getByRole('button', { name: self, exact: true }));
-      fireEvent.click(screen.getByRole('button', { name: confirm, exact: true }));
+      expect(screen.getByRole('button', { name: self })).toBeEnabled();
+      expect(screen.getByRole('button', { name: other })).toBeDisabled();
+      fireEvent.click(screen.getByRole('button', { name: self }));
+      fireEvent.click(screen.getByRole('button', { name: confirm }));
       await waitFor(() => expect(mocks.command).toHaveBeenCalledWith('action', 'offline-room', { target: 'self' }));
     });
     it('disables Survivor protection after its one use', async () => {
       state.role = { role: 'survivor', used: true };
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeDisabled();
-      expect(screen.getByRole('button', { name: other, exact: true })).toBeDisabled();
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+      expect(screen.getByRole('button', { name: other })).toBeDisabled();
     });
     it('preserves Doctor self and other protection', async () => {
       state.role = { role: 'doctor', used: false };
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeEnabled();
-      expect(screen.getByRole('button', { name: other, exact: true })).toBeEnabled();
+      expect(screen.getByRole('button', { name: self })).toBeEnabled();
+      expect(screen.getByRole('button', { name: other })).toBeEnabled();
+    });
+    it.each(['boss', 'deceiver', 'detective', 'spy', 'bodyguard', 'hunter'])('preserves %s target controls', async role => {
+      state.role = { role, used: false };
+      await open(lang);
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+      expect(screen.getByRole('button', { name: other })).toBeEnabled();
+    });
+    it.each(['citizen', 'jester'])('gives %s no night targets', async role => {
+      state.role = { role, used: false };
+      await open(lang);
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+      expect(screen.getByRole('button', { name: other })).toBeDisabled();
+    });
+    it('disables Hunter after the single shot', async () => {
+      state.role = { role: 'hunter', used: true };
+      await open(lang);
+      expect(screen.getByRole('button', { name: other })).toBeDisabled();
+    });
+    it('disables another night action once an action is recorded', async () => {
+      state.action = { kind: 'protect', target_id: 'self', result: null };
+      await open(lang);
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+    });
+    it('preserves voting for other players and disables it after recording a vote', async () => {
+      state.room.phase = 'voting';
+      await open(lang);
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+      expect(screen.getByRole('button', { name: other })).toBeEnabled();
+      cleanup(); client.clear();
+      state.vote = 'other';
+      await open(lang);
+      expect(screen.getByRole('button', { name: other })).toBeDisabled();
     });
     it('disables abilities while paused', async () => {
       state.room.paused = true;
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeDisabled();
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
     });
     it('keeps spectators without ability controls or a role card', async () => {
       const me = state.players.find(player => player.user_id === 'self');
       if (!me) throw new Error('Missing fixture player');
       me.spectator = true; state.role = null; state.channel = 'spectator';
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeDisabled();
-      expect(screen.queryByRole('button', { name: lang === 'ar' ? 'شخصيتي' : 'My role', exact: true })).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
+      expect(screen.queryByRole('button', { name: lang === 'ar' ? 'شخصيتي' : 'My role' })).not.toBeInTheDocument();
       expect(mocks.command).not.toHaveBeenCalled();
     });
     it('keeps eliminated players from night actions', async () => {
@@ -88,7 +120,7 @@ for (const lang of ['ar', 'en'] as const) {
       if (!me) throw new Error('Missing fixture player');
       me.alive = false; state.channel = 'ghost';
       await open(lang);
-      expect(screen.getByRole('button', { name: self, exact: true })).toBeDisabled();
+      expect(screen.getByRole('button', { name: self })).toBeDisabled();
       expect(mocks.command).not.toHaveBeenCalled();
     });
   });
